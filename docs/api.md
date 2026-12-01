@@ -57,7 +57,9 @@ Register the content addon.
 private static function buildTableSchema(array $fields): array
 ```
 
-Translates content field definitions into a dashboard-kit table schema definition. Always prepends id (INT UNSIGNED AUTO_INCREMENT PK) and slug (VARCHAR 255). Enables timestamps so that updated_at is auto-injected by ModuleSchemaBuilder.
+Translates content field definitions into a dashboard-kit table schema definition.
+
+Always prepends id (INT UNSIGNED AUTO_INCREMENT PK) and slug (VARCHAR 255). Enables timestamps so that updated_at is auto-injected by ModuleSchemaBuilder.
 
 | Param | Type | Description |
 |---|---|---|
@@ -78,7 +80,9 @@ Translates content field definitions into a dashboard-kit table schema definitio
 private static function ensureSlugUnique(PDO $pdo, string $table): void
 ```
 
-Ensures a UNIQUE index exists on the slug column of a content table. Checked via INFORMATION_SCHEMA on MySQL and CREATE UNIQUE INDEX IF NOT EXISTS on SQLite. Fully idempotent — safe to call on every boot.
+Ensures a UNIQUE index exists on the slug column of a content table.
+
+Checked via INFORMATION_SCHEMA on MySQL and CREATE UNIQUE INDEX IF NOT EXISTS on SQLite. Fully idempotent — safe to call on every boot.
 
 | Param | Type | Description |
 |---|---|---|
@@ -98,7 +102,11 @@ Ensures a UNIQUE index exists on the slug column of a content table. Checked via
 private static function registerUploadRoute(App $app, ContainerInterface $container, string $routePath, string $uploadDir, string $uploadPublicPrefix, string $dashboardPrefix): void
 ```
 
-Register the built-in image upload endpoint for the richtext editor. Accepts a multipart/form-data POST with a 'file' field. Validates the real MIME type via finfo (not the client-supplied header). Saves to $uploadDir and returns JSON {"url": "..."} on success or {"error": "..."} on failure. The filename is "{8-char sha1}_{sanitized_basename}.{ext}" — deterministic, so re-uploading the same file produces the same name without duplicates.
+Register the built-in image upload endpoint for the richtext editor.
+
+Accepts a multipart/form-data POST with a 'file' field. Validates the real MIME type via finfo (not the client-supplied header). Saves to $uploadDir and returns JSON {"url": "..."} on success or {"error": "..."} on failure.
+
+The filename is "{8-char sha1}_{sanitized_basename}.{ext}" — deterministic, so re-uploading the same file produces the same name without duplicates.
 
 | Param | Type | Description |
 |---|---|---|
@@ -122,7 +130,9 @@ Register the built-in image upload endpoint for the richtext editor. Accepts a m
 private static function registerRoutes(App $app, ContainerInterface $container, string $slug, string $title, string $table, array $fields, array $hooks, array $listColumns, array $grid, string $fullAdminPrefix, string $dashboardPrefix, string $uploadUrl): void
 ```
 
-Register admin CRUD routes for one content type. All routes are protected by AuthMiddleware, CsrfMiddleware, and RoleMiddleware restricted to the 'admin' role, mirroring the protection on standard admin routes.
+Register admin CRUD routes for one content type.
+
+All routes are protected by AuthMiddleware, CsrfMiddleware, and RoleMiddleware restricted to the 'admin' role, mirroring the protection on standard admin routes.
 
 | Param | Type | Description |
 |---|---|---|
@@ -152,7 +162,9 @@ Register admin CRUD routes for one content type. All routes are protected by Aut
 public static function applyDataHook(array $hooks, string $name, array $data, mixed $extra): array
 ```
 
-Call a before_* hook that returns modified data. When no hook is registered for the given name, returns $data unchanged.
+Call a before_* hook that returns modified data.
+
+When no hook is registered for the given name, returns $data unchanged.
 
 | Param | Type | Description |
 |---|---|---|
@@ -176,7 +188,9 @@ Call a before_* hook that returns modified data. When no hook is registered for 
 public static function fireHook(array $hooks, string $name, mixed $args): void
 ```
 
-Call an after_* hook that returns void. Does nothing when no hook is registered for the given name.
+Call an after_* hook that returns void.
+
+Does nothing when no hook is registered for the given name.
 
 | Param | Type | Description |
 |---|---|---|
@@ -197,7 +211,9 @@ Call an after_* hook that returns void. Does nothing when no hook is registered 
 public static function extractData(array $fields, array $post): array
 ```
 
-Extract and sanitize field values from a POST body. Toggle fields are coerced to 0/1 (unchecked checkbox sends nothing). Number fields are cast to float or null when empty. Date fields are kept as string or null when empty. All other fields are cast to string.
+Extract and sanitize field values from a POST body.
+
+Toggle fields are coerced to 0/1 (unchecked checkbox sends nothing). Number fields are cast to float or null when empty. Date fields are kept as string or null when empty. All other fields are cast to string.
 
 | Param | Type | Description |
 |---|---|---|
@@ -219,7 +235,9 @@ Extract and sanitize field values from a POST body. Toggle fields are coerced to
 public static function slugify(string $value): string
 ```
 
-Generate a URL-safe slug from an arbitrary string. Lowercases, replaces non-alphanumeric runs with hyphens, and trims edge hyphens.
+Generate a URL-safe slug from an arbitrary string.
+
+Lowercases, replaces non-alphanumeric runs with hyphens, and trims edge hyphens.
 
 | Param | Type | Description |
 |---|---|---|
@@ -240,7 +258,9 @@ Generate a URL-safe slug from an arbitrary string. Lowercases, replaces non-alph
 private static function defaultListColumns(array $fields): array
 ```
 
-Determine a sensible default set of list columns from field definitions. Picks up to three fields whose types render well in a table (text, select, date, number, toggle). Falls back to all field names when none match.
+Determine a sensible default set of list columns from field definitions.
+
+Picks up to three fields whose types render well in a table (text, select, date, number, toggle). Falls back to all field names when none match.
 
 | Param | Type | Description |
 |---|---|---|
@@ -254,7 +274,13 @@ Determine a sensible default set of list columns from field definitions. Picks u
 
 *final class* — `rafalmasiarek\DashboardKitContent\ContentRepository` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-content/blob/main/src/ContentRepository.php#L25)
 
-Provides read and write access to content type records. Used both by ContentAddon for admin CRUD and by public modules in modules/ to fetch content for front-end rendering. Built on Model::on() rather than a dedicated Model subclass, since each content type's table name is only known at runtime (admin-defined blueprints) — there is no fixed set of PHP classes to extend. Connects via Model's own connection resolver, so no PDO dependency of its own. All table names and column names are validated to contain only alphanumeric characters and underscores before use in queries.
+Provides read and write access to content type records.
+
+Used both by ContentAddon for admin CRUD and by public modules in modules/ to fetch content for front-end rendering.
+
+Built on Model::on() rather than a dedicated Model subclass, since each content type's table name is only known at runtime (admin-defined blueprints) — there is no fixed set of PHP classes to extend. Connects via Model's own connection resolver, so no PDO dependency of its own.
+
+All table names and column names are validated to contain only alphanumeric characters and underscores before use in queries.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -423,7 +449,11 @@ Assert that a DB identifier contains only safe characters.
 
 *final class* — `rafalmasiarek\DashboardKitContent\Twig\ContentExtension` · [source](https://github.com/rafalmasiarek/php-dashboard-kit-addon-content/blob/main/src/Twig/ContentExtension.php#L25)
 
-Provides the content_render Twig filter for rendering richtext fields. Uses league/commonmark with: - HTML passthrough ('html_input' => 'allow') so raw HTML is preserved. - AttributesExtension so {.class #id} syntax adds CSS classes to elements. Usage in templates: {{ page.body|content_render|raw }}
+Provides the content_render Twig filter for rendering richtext fields.
+
+Uses league/commonmark with: - HTML passthrough ('html_input' => 'allow') so raw HTML is preserved. - AttributesExtension so {.class #id} syntax adds CSS classes to elements.
+
+Usage in templates: {{ page.body|content_render|raw }}
 
 extends `AbstractExtension`
 
@@ -466,7 +496,9 @@ Return the Twig filters provided by this extension.
 public function render(?string $content): string
 ```
 
-Convert a richtext field value to HTML. Supports Markdown syntax, raw HTML blocks, and {.class} attribute notation. Returns an empty string for null or empty input.
+Convert a richtext field value to HTML.
+
+Supports Markdown syntax, raw HTML blocks, and {.class} attribute notation. Returns an empty string for null or empty input.
 
 | Param | Type | Description |
 |---|---|---|
